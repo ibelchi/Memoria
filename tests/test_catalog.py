@@ -31,6 +31,17 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len(self.c.videos({'q': 'julia roma gelat'})['items']), 1)
         self.assertEqual(len(self.c.videos({'q': 'julia roma mar'})['items']), 0)
 
+    def test_search_exclusions(self):
+        v = self.c.videos({'q': 'bicicleta julia'})['items'][0]
+        self.c.patch(v['id'], {'description': 'Marianna i Gal·la, a Roma-Nord'})
+        def found(q):
+            return v['id'] in {item['id'] for item in self.c.videos({'q': q})['items']}
+        self.assertTrue(found('roma-nord -anna -'))
+        self.assertFalse(found('roma -JÚLIA'))
+        self.assertFalse(found('-galla'))
+        self.assertFalse(found('julia -platja -roma'))
+        self.assertTrue(found('-platja -neu'))
+
     def test_persistence_review_independent_from_description(self):
         v = next(v for v in self.c.videos({})['items'] if not v['description'])
         self.c.patch(v['id'], {'reviewed': True})
