@@ -177,7 +177,11 @@ class Catalog(IdentityMixin, CollectionsMixin, WorkflowMixin, ActivityMixin, Rem
     def videos(self, query):
         root = query.get('root', '')
         folder = query.get('folder', '').strip('/')
-        words = normalize(query.get('q', '')).split()
+        terms = normalize(query.get('q', '')).split()
+        words = [term for term in terms if not term.startswith('-')]
+        # Exclude whole words so -anna still allows Joana and Marianna.
+        exclusions = [re.compile(r'(?<!\w)' + re.escape(term[1:]) + r'(?!\w)')
+                      for term in terms if term.startswith('-') and len(term) > 1]
         tags = query.get('tags', '').split(',') if query.get('tags') else []
         state = query.get('state', '')
         start, end = query.get('start', ''), query.get('end', '')
@@ -239,6 +243,8 @@ class Catalog(IdentityMixin, CollectionsMixin, WorkflowMixin, ActivityMixin, Rem
                 continue
             hay = normalize(v['description'] + ' ' + ' '.join(t['name'] for t in v['tags']))
             if not all(word in hay for word in words):
+                continue
+            if any(pattern.search(hay) for pattern in exclusions):
                 continue
             matches.append(v)
         known = [v for v in matches if v['recorded_at']]
