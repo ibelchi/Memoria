@@ -123,3 +123,8 @@ El codi original es publica amb [llicència MIT](LICENSE). La fotografia opciona
 ## Evolució possible
 
 L'assistència amb IA i el reconeixement de persones **no formen part de la versió 1.0.0**. Consulta la [proposta per a una versió futura](docs/FUTUR-IA.md).
+
+---
+
+[<img src="https://raw.githubusercontent.com/ibelchi/brand-assets/main/segell-vermell-textura.svg" alt="Segell d’autor d’Israel Belchi" width="48" />](https://ibelchi.github.io/)
+
